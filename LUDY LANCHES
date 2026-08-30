@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LUDY LANCHES - Delivery</title>
+  <style>
+    :root {
+      --primary: #ff477e;
+      --primary-dark: #d9265c;
+      --bg: #121212;
+      --card-bg: #1e1e1e;
+      --text: #ffffff;
+      --gray: #aaaaaa;
+      --border: #333333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 120px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #ff477e, #ff758c);
+      color: white;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      margin-top: 0.3rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .banner {
+      background: #2d1a24;
+      border: 1px solid #ff477e;
+      color: #ff99bb;
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .category-title {
+      font-size: 1.3rem;
+      color: #ff758c;
+      margin: 1.5rem 0 0.8rem 0;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.3rem;
+    }
+
+    .products-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      border: 1px solid var(--border);
+    }
+
+    .product-info {
+      flex: 1;
+      padding-right: 1rem;
+    }
+
+    .product-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 0.2rem;
+    }
+
+    .product-ingredients {
+      font-size: 0.75rem;
+      color: var(--gray);
+      margin-bottom: 0.4rem;
+    }
+
+    .product-price {
+      color: #2ecc71;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .btn-add {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-add:hover {
+      background-color: var(--primary-dark);
+    }
+
+    /* Barra Fixa do Carrinho no Rodapé */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #1a1a1a;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 15px rgba(0,0,0,0.5);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .cart-summary {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .progress-container {
+      width: 100%;
+      max-width: 600px;
+      background: #333;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .status-text {
+      font-size: 0.8rem;
+      color: var(--gray);
+    }
+
+    .btn-checkout {
+      width: 100%;
+      max-width: 600px;
+      background-color: #333;
+      color: #777;
+      border: none;
+      padding: 0.8rem;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      cursor: not-allowed;
+      transition: all 0.3s;
+    }
+
+    .btn-checkout.active {
+      background-color: #25d366;
+      color: white;
+      cursor: pointer;
+    }
+
+    /* Modal do Pedido */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.8);
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: #1e1e1e;
+      color: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+
+    .modal h2 {
+      margin-bottom: 1rem;
+      font-size: 1.2rem;
+      color: #ff758c;
+    }
+
+    .form-group {
+      margin-bottom: 0.8rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+      color: var(--gray);
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.6rem;
+      background: #2a2a2a;
+      border: 1px solid var(--border);
+      color: white;
+      border-radius: 6px;
+    }
+
+    .cart-items-list {
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+      font-size: 0.85rem;
+    }
+
+    .btn-cancel {
+      background: transparent;
+      border: none;
+      color: #e74c3c;
+      margin-top: 0.8rem;
+      cursor: pointer;
+      width: 100%;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>LUDY LANCHES</h1>
+    <p>Delivery • Taxa de Tele: R$ 6,00 (Dentro da Cidade)</p>
+  </header>
+
+  <div class="container">
+    <div class="banner">
+      ⚡ <strong>Pedido Mínimo:</strong> R$ 20,00 | 💳 <strong>Aceitamos Pix e Cartão</strong>
+    </div>
+
+    <!-- XIS -->
+    <div class="category-title">🍔 Xis Delivery</div>
+    <div class="products-grid" id="grid-xis"></div>
+
+    <!-- CACHORRO QUENTE E TORRADAS -->
+    <div class="category-title">🌭 Cachorros-Quentes & Torradas</div>
+    <div class="products-grid" id="grid-lanches"></div>
+
+    <!-- PASTÉIS SALGADOS -->
+    <div class="category-title">🥟 Pastéis Salgados</div>
+    <div class="products-grid" id="grid- pasteis-salgados"></div>
+
+    <!-- PASTÉIS DOCES -->
+    <div class="category-title">🍫 Pastéis Doces</div>
+    <div class="products-grid" id="grid-pasteis-doces"></div>
+
+    <!-- PORÇÕES DE FRITAS -->
+    <div class="category-title">🍟 Porções de Fritas</div>
+    <div class="products-grid" id="grid-fritas"></div>
+  </div>
+
+  <!-- Barra Fixa do Carrinho -->
+  <div class="cart-bar">
+    <div class="cart-summary">
+      <span>Total: R$ <span id="cart-total">0.00</span></span>
+      <span id="items-count">0 itens</span>
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <div class="status-text" id="status-text">Mínimo de R$ 20,00 para entrega</div>
+
+    <button class="btn-checkout" id="btn-checkout" onclick="openCheckoutModal()" disabled>
+      Fazer Pedido via WhatsApp
+    </button>
+  </div>
+
+  <!-- Modal de Finalização -->
+  <div class="modal" id="checkout-modal">
+    <div class="modal-content">
+      <h2>Finalizar Pedido</h2>
+      
+      <div class="cart-items-list" id="modal-cart-items"></div>
+
+      <form id="order-form" onsubmit="sendWhatsAppOrder(event)">
+        <div class="form-group">
+          <label for="client-name">Seu Nome*</label>
+          <input type="text" id="client-name" required placeholder="Ex: Maria Silva">
+        </div>
+
+        <div class="form-group">
+          <label for="client-address">Endereço de Entrega (Rua, Nº, Bairro)*</label>
+          <input type="text" id="client-address" required placeholder="Ex: Rua Principal, 150">
+        </div>
+
+        <div class="form-group">
+          <label for="payment-method">Forma de Pagamento*</label>
+          <select id="payment-method" required>
+            <option value="PIX">PIX</option>
+            <option value="Cartão">Cartão na Entrega</option>
+            <option value="Dinheiro">Dinheiro</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="change-group" style="display:none;">
+          <label for="client-change">Troco para quanto?</label>
+          <input type="text" id="client-change" placeholder="Ex: R$ 50,00">
+        </div>
+
+        <button type="submit" class="btn-add" style="width:100%; padding:0.8rem; font-size:1rem; margin-top:0.5rem;">Enviar Pedido no WhatsApp</button>
+        <button type="button" class="btn-cancel" onclick="closeCheckoutModal()">Voltar / Continuar Comprando</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      whatsappNumber: "5554999328069",
+      minOrderValue: 20.00,
+      deliveryFee: 6.00
+    };
+
+    const categories = {
+      xis: [
+        { id: 1, name: "Xis da Casa", ingredients: "Pão, tomate, alface, bife, ovo, presunto, queijo e molhos", price: 22.00 },
+        { id: 2, name: "Xis Salada", ingredients: "Pão, tomate, alface, milho, ervilha, presunto, queijo, bife e molhos", price: 22.00 },
+        { id: 3, name: "Xis Bacon", ingredients: "Pão, tomate, alface, bife, ovo, presunto, queijo, bacon e molhos", price: 30.00 },
+        { id: 4, name: "Xis Calabresa", ingredients: "Pão, tomate, alface, bife, ovo, presunto, queijo, calabresa e molhos", price: 30.00 },
+        { id: 5, name: "Xis Coração", ingredients: "Pão, tomate, alface, bife, ovo, presunto, queijo, calabresa e molhos", price: 30.00 },
+        { id: 6, name: "Xis Burguer com Fritas", ingredients: "Pão, bife, ovo, presunto, queijo, molhos + 200g de fritas", price: 30.00 },
+        { id: 7, name: "Xis Tudo", ingredients: "Pão, tomate, alface, bife, ovo, presunto, queijo, milho, ervilha, frango, bacon, coração, calabresa e molhos", price: 36.00 },
+        { id: 8, name: "Xis Frango com Catupiry", ingredients: "Pão, tomate, alface, presunto, queijo, ovo, frango defiado, catupiry e molhos", price: 34.00 }
+      ],
+      lanches: [
+        { id: 9, name: "Cachorro-Quente Simples", ingredients: "Salsicha, milho, ervilha, batata palha e molhos", price: 18.00 },
+        { id: 10, name: "Cachorro-Quente De Bacon", ingredients: "Bacon, milho, ervilha, batata palha e molhos", price: 24.00 },
+        { id: 11, name: "Cachorro-Quente De Calabresa", ingredients: "Calabresa, milho, ervilha, batata palha e molhos", price: 24.00 },
+        { id: 12, name: "Cachorro-Quente De Coração", ingredients: "Coração, milho, ervilha, batata palha e molhos", price: 26.00 },
+        { id: 13, name: "Cachorro-Quente Duplo (2 Salsichas)", ingredients: "Milho, ervilha, batata palha e molhos", price: 24.00 },
+        { id: 14, name: "Torrada Bacon e Coração (Pão de Xis)", ingredients: "Bacon, coração, queijo e molhos", price: 20.00 },
+        { id: 15, name: "Torrada Americana (Pão de Xis)", ingredients: "Bife, presunto, queijo e molhos", price: 20.00 },
+        { id: 16, name: "Torrada Simples (Pão de Forma)", ingredients: "3 fatias de pão, presunto e queijo", price: 9.00 }
+      ],
+      "pasteis-salgados": [
+        { id: 17, name: "Pastel de Carne", ingredients: "Salgado", price: 10.00 },
+        { id: 18, name: "Pastel de Carne com Queijo", ingredients: "Salgado", price: 12.00 },
+        { id: 19, name: "Pastel de Presunto e Queijo", ingredients: "Salgado", price: 12.00 },
+        { id: 20, name: "Pastel de Pizza", ingredients: "Salgado", price: 12.00 },
+        { id: 21, name: "Pastel de Queijo", ingredients: "Salgado", price: 12.00 },
+        { id: 22, name: "Pastel de Bacon com Queijo", ingredients: "Salgado", price: 12.00 },
+        { id: 23, name: "Pastel de Calabresa com Queijo", ingredients: "Salgado", price: 12.00 },
+        { id: 24, name: "Pastel de Coração com Queijo", ingredients: "Salgado", price: 14.00 },
+        { id: 25, name: "Pastel de Frango com Catupiry", ingredients: "Salgado", price: 14.00 },
+        { id: 26, name: "Pastel de Strogonoff", ingredients: "Salgado", price: 18.00 }
+      ],
+      "pasteis-doces": [
+        { id: 27, name: "Pastel Doce - Chocolate Preto", ingredients: "Doce", price: 12.00 },
+        { id: 28, name: "Pastel Doce - Chocolate Branco", ingredients: "Doce", price: 12.00 },
+        { id: 29, name: "Pastel Doce - Prestígio", ingredients: "Doce", price: 12.00 },
+        { id: 30, name: "Pastel Doce - Beijinho", ingredients: "Doce", price: 12.00 },
+        { id: 31, name: "Pastel Doce - Romeu e Julieta", ingredients: "Doce", price: 15.00 },
+        { id: 32, name: "Pastel Doce - Charge", ingredients: "Doce", price: 14.00 },
+        { id: 33, name: "Pastel Doce - Ouro Branco", ingredients: "Doce", price: 14.00 },
+        { id: 34, name: "Pastel Doce - Sonho de Valsa", ingredients: "Doce", price: 14.00 }
+      ],
+      fritas: [
+        { id: 35, name: "Fritas Tradicional - Pequeno", ingredients: "Porção", price: 9.00 },
+        { id: 36, name: "Fritas Tradicional - Médio", ingredients: "Porção", price: 25.00 },
+        { id: 37, name: "Fritas Tradicional - Grande", ingredients: "Porção", price: 40.00 },
+        { id: 38, name: "Fritas com Queijo - Pequeno", ingredients: "Porção", price: 15.00 },
+        { id: 39, name: "Fritas com Queijo - Médio", ingredients: "Porção", price: 28.00 },
+        { id: 40, name: "Fritas com Queijo - Grande", ingredients: "Porção", price: 45.00 },
+        { id: 41, name: "Fritas Queijo, Bacon, Calabresa e Cheddar - Pequeno", ingredients: "Porção", price: 18.00 },
+        { id: 42, name: "Fritas Queijo, Bacon, Calabresa e Cheddar - Médio", ingredients: "Porção", price: 34.00 },
+        { id: 43, name: "Fritas Queijo, Bacon, Calabresa e Cheddar - Grande", ingredients: "Porção", price: 50.00 },
+        { id: 44, name: "Fritas Strogonoff e Queijo - Pequeno", ingredients: "Porção", price: 22.00 },
+        { id: 45, name: "Fritas Strogonoff e Queijo - Médio", ingredients: "Porção", price: 42.00 },
+        { id: 46, name: "Fritas Strogonoff e Queijo - Grande", ingredients: "Porção", price: 60.00 },
+        { id: 47, name: "Adicional de Fritas", ingredients: "Adicional", price: 9.00 }
+      ]
+    };
+
+    let cart = {};
+
+    function renderCategory(catKey, elementId) {
+      const grid = document.getElementById(elementId);
+      grid.innerHTML = categories[catKey].map(product => `
+        <div class="product-card">
+          <div class="product-info">
+            <div class="product-name">${product.name}</div>
+            <div class="product-ingredients">${product.ingredients}</div>
+            <div class="product-price">R$ ${product.price.toFixed(2)}</div>
+          </div>
+          <button class="btn-add" onclick="addToCart('${catKey}', ${product.id})">Adicionar</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderCategory('xis', 'grid-xis');
+      renderCategory('lanches', 'grid-lanches');
+      renderCategory('pasteis-salgados', 'grid-pasteis-salgados');
+      renderCategory('pasteis-doces', 'grid-pasteis-doces');
+      renderCategory('fritas', 'grid-fritas');
+    }
+
+    function addToCart(catKey, productId) {
+      const product = categories[catKey].find(p => p.id === productId);
+      const cartKeyId = `${catKey}-${productId}`;
+      if (cart[cartKeyId]) {
+        cart[cartKeyId].quantity += 1;
+      } else {
+        cart[cartKeyId] = { ...product, quantity: 1 };
+      }
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      let subtotal = 0;
+      let itemCount = 0;
+
+      Object.values(cart).forEach(item => {
+        subtotal += item.price * item.quantity;
+        itemCount += item.quantity;
+      });
+
+      const total = subtotal > 0 ? subtotal + CONFIG.deliveryFee : 0;
+
+      document.getElementById('cart-total').innerText = total.toFixed(2);
+      document.getElementById('items-count').innerText = `${itemCount} itens`;
+
+      const progressBar = document.getElementById('progress-bar');
+      const btnCheckout = document.getElementById('btn-checkout');
+      const statusText = document.getElementById('status-text');
+
+      const percentage = Math.min((subtotal / CONFIG.minOrderValue) * 100, 100);
+      progressBar.style.width = `${percentage}%`;
+
+      if (subtotal >= CONFIG.minOrderValue) {
+        btnCheckout.disabled = false;
+        btnCheckout.classList.add('active');
+        statusText.innerText = `✅ Pedido liberado! (Incluso R$ 6,00 de Taxa de Tele)`;
+        statusText.style.color = "#2ecc71";
+      } else {
+        btnCheckout.disabled = true;
+        btnCheckout.classList.remove('active');
+        const remaining = CONFIG.minOrderValue - subtotal;
+        statusText.innerText = `Faltam R$ ${remaining.toFixed(2)} para atingir o mínimo de R$ 20,00`;
+        statusText.style.color = "var(--gray)";
+      }
+    }
+
+    function openCheckoutModal() {
+      const modal = document.getElementById('checkout-modal');
+      const container = document.getElementById('modal-cart-items');
+      
+      let itemsHtml = Object.values(cart).map(item => `
+        <div class="cart-item">
+          <span>${item.quantity}x ${item.name}</span>
+          <span>R$ ${(item.price * item.quantity).toFixed(2)}</span>
+        </div>
+      `).join('');
+
+      itemsHtml += `<div class="cart-item" style="color: #ff758c; border-top: 1px dashed #444; padding-top: 4px; margin-top: 4px;">
+        <span>Taxa de Tele (Dentro da Cidade)</span>
+        <span>R$ ${CONFIG.deliveryFee.toFixed(2)}</span>
+      </div>`;
+
+      container.innerHTML = itemsHtml;
+      modal.style.display = 'flex';
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').style.display = 'none';
+    }
+
+    document.getElementById('payment-method').addEventListener('change', function() {
+      const changeGroup = document.getElementById('change-group');
+      if (this.value === 'Dinheiro') {
+        changeGroup.style.display = 'block';
+      } else {
+        changeGroup.style.display = 'none';
+      }
+    });
+
+    function sendWhatsAppOrder(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('client-name').value;
+      const address = document.getElementById('client-address').value;
+      const payment = document.getElementById('payment-method').value;
+      const change = document.getElementById('client-change').value;
+
+      let itemsMessage = "";
+      let subtotal = 0;
+
+      Object.values(cart).forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        subtotal += itemTotal;
+        itemsMessage += `• ${item.quantity}x ${item.name} - R$ ${itemTotal.toFixed(2)}\n`;
+      });
+
+      const total = subtotal + CONFIG.deliveryFee;
+
+      let message = `🍔 *NOVO PEDIDO - LUDY LANCHES*\n\n` +
+        `*Cliente:* ${name}\n` +
+        `*Endereço:* ${address}\n` +
+        `*Pagamento:* ${payment}\n`;
+      
+      if (payment === 'Dinheiro' && change) {
+        message += `*Troco para:* ${change}\n`;
+      }
+
+      message += `\n*ITENS DO PEDIDO:*\n${itemsMessage}\n` +
+        `-------------------\n` +
+        `Subtotal: R$ ${subtotal.toFixed(2)}\n` +
+        `Taxa de Entrega: R$ ${CONFIG.deliveryFee.toFixed(2)}\n` +
+        `💰 *TOTAL A PAGAR: R$ ${total.toFixed(2)}*`;
+
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodedMessage}`;
+
+      window.open(whatsappUrl, '_blank');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
